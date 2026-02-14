@@ -2,10 +2,12 @@ import { useNavigate } from 'react-router-dom';
 import { breathingTechniques } from '../data/techniques';
 import { useApp } from '../context/AppContext';
 import { ArrowRight, BookOpen, Shield } from 'lucide-react';
+import { useRef, type HtmlHTMLAttributes } from 'react';
 
 export default function Home() {
   const navigate = useNavigate();
   const { settings } = useApp();
+  const buttonRef = useRef<HTMLHeadingElement>(null);
 
   const visibleTechniques = settings.beginnerMode
     ? breathingTechniques.filter((t) => t.difficulty === 'beginner')
@@ -13,12 +15,28 @@ export default function Home() {
 
   const recommended = breathingTechniques.find((t) => t.id === 'diaphragmatic')!;
 
+const handleFocus = () => {
+  const el = buttonRef.current;
+  if (!el) return;
+
+  el.classList.add("active-gradient");
+};
+
+const handleFocusOut = () => {
+  const el = buttonRef.current;
+  if (!el) return;
+
+  el.classList.remove("active-gradient");
+};
+
+
+
   return (
     <div className="home-page">
       {/* Hero — one-click start */}
       <section className="hero" role="banner">
         <div className="hero-content">
-          <h1>Take a breath.</h1>
+          <h1 className="breathing-text" ref={buttonRef} onMouseEnter={handleFocus} onMouseLeave={handleFocusOut}>Take a breath.</h1>
           <p>
             Science-backed breathing exercises to reduce stress, sharpen focus, and
             improve your well-being. Just 5 minutes a day.

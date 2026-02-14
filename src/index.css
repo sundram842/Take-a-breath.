@@ -228,6 +228,66 @@ li { margin-bottom: 0.35em; }
   gap: 14px;
 }
 
+.gradient-text {
+  font-size: 3rem;
+  font-weight: 600;
+  transition: transform 0.4s ease;
+}
+
+.gradient-text.active-gradient {
+  background: linear-gradient(
+    270deg,
+    #22c55e,
+    #4ade80,
+    #86efac
+  );
+  background-size: 400% 400%;
+  animation: gradientFlow 4s ease infinite;
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  transform: scale(1.06);
+  text-shadow: 0 8px 25px rgba(34, 197, 94, 0.35);
+}
+
+.breathing-text {
+  font-size: 3rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(
+    270deg,
+    #6366f1,
+    #8b5cf6,
+    #ec4899,
+    #6366f1
+  );
+  background-size: 600% 600%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation: gradientFlow 6s ease infinite;
+  transition: transform 0.4s ease, text-shadow 0.4s ease;
+}
+
+.breathing-text:hover {
+  transform: scale(1.06);
+  text-shadow: 0 10px 30px rgba(139, 92, 246, 0.35);
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+
 .technique-card {
   background: var(--bg-card); border: 1px solid var(--border-color);
   border-radius: var(--radius-lg); padding: 20px;
