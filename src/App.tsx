@@ -10,6 +10,7 @@ import Learn from './pages/Learn';
 import Safety from './pages/Safety';
 import Settings from './pages/Settings';
 import './index.css';
+import FormPage from './pages/form';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
               <Route path="/learn" element={<Learn />} />
               <Route path="/safety" element={<Safety />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/form" element={<FormPage />} />
             </Routes>
           </main>
         </div>
