@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Home, BookOpen, BarChart3, Settings, Wind, Library, Shield } from 'lucide-react';
+import { Home, BookOpen, BarChart3, Settings, Wind, Library, Shield, Hourglass } from 'lucide-react';
 
 export default function Navbar() {
   return (
@@ -30,6 +30,10 @@ export default function Navbar() {
           <Shield size={18} />
           <span>Safety</span>
         </NavLink>
+        <NavLink to="/sand-timer" aria-label="Sand Timer">
+          <Hourglass size={18} />
+          <span>Sand Timer</span>
+        </NavLink>
         <NavLink to="/settings" aria-label="Settings">
           <Settings size={18} />
           <span>Settings</span>
@@ -42,6 +46,7 @@ export default function Navbar() {
         <NavLink to="/techniques" aria-label="Techniques"><Library size={20} /></NavLink>
         <NavLink to="/dashboard" aria-label="Dashboard"><BarChart3 size={20} /></NavLink>
         <NavLink to="/learn" aria-label="Learn"><BookOpen size={20} /></NavLink>
+        <NavLink to="/sand-timer" aria-label="Sand Timer"><Hourglass size={20} /></NavLink>
         <NavLink to="/settings" aria-label="Settings"><Settings size={20} /></NavLink>
       </div>
     </nav>

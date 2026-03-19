@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { breathingTechniques } from '../data/techniques';
 import { useApp } from '../context/AppContext';
 import { ArrowRight, BookOpen, Shield } from 'lucide-react';
-import { useRef, type HtmlHTMLAttributes } from 'react';
+import { useEffect, useReducer, useRef, useState, type HtmlHTMLAttributes } from 'react';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -15,20 +15,47 @@ export default function Home() {
 
   const recommended = breathingTechniques.find((t) => t.id === 'diaphragmatic')!;
 
-const handleFocus = () => {
-  const el = buttonRef.current;
-  if (!el) return;
+  const handleFocus = () => {
+    const el = buttonRef.current;
+    if (!el) return;
 
-  el.classList.add("active-gradient");
-};
+    el.classList.add("active-gradient");
+  };
 
-const handleFocusOut = () => {
-  const el = buttonRef.current;
-  if (!el) return;
+  const handleFocusOut = () => {
+    const el = buttonRef.current;
+    if (!el) return;
 
-  el.classList.remove("active-gradient");
-};
+    el.classList.remove("active-gradient");
+  };
 
+  function reduse(state: any, action: any) {
+    switch (action) {
+      case "increment":
+        return { count: state.count + 1 };
+      case "decrement":
+        return { count: state.count - 1 }
+    }
+  }
+
+  const [re, setre] = useReducer(reduse, { count: 0 });
+
+  const [debounce, setDebounse] = useState<string>('');
+
+  useEffect(()=>{
+
+    const debounceTime = setTimeout(()=>{
+     console.log(debounce, "debounce time");
+     
+    },1000)
+
+    return(()=>{
+      if(debounceTime){
+        clearTimeout(debounceTime)
+      }
+    })
+
+  },[debounce])
 
 
   return (
@@ -113,6 +140,10 @@ const handleFocusOut = () => {
           <ArrowRight size={16} />
         </button>
       </section>
+      <button onClick={() => { setre('increment') }}>+</button>
+      <button onClick={() => { setre('decrement') }}>-</button>
+      <input type='text' value={debounce} onChange={(e) => { setDebounse(e.target.value) }} />
+
     </div>
   );
 }

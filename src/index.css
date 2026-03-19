@@ -1031,6 +1031,455 @@ li { margin-bottom: 0.35em; }
   border-color: var(--accent);
 }
 
+/* ========== Sand Timer ========== */
+.st-page { max-width: 900px; }
+.st-page h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+
+.st-layout {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  margin-top: 24px;
+}
+
+/* --- Visual section (hourglass + countdown) --- */
+.st-visual-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.st-hourglass-wrapper {
+  width: 240px;
+  height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.4s ease;
+}
+
+.st-complete .hg-wrap {
+  animation: hgCompletePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes hgCompletePulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 0 transparent); }
+  50% { filter: brightness(1.15) drop-shadow(0 0 18px rgba(106,191,163,0.35)); }
+}
+
+/* ── Hourglass wrapper & SVG ── */
+.hg-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hg-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ── Sand transforms (GPU-accelerated) ── */
+.hg-sand-top,
+.hg-sand-bot {
+  will-change: transform;
+  transition: transform 1s linear;
+}
+
+.hg-sand-surface-top,
+.hg-sand-surface-bot,
+.hg-funnel,
+.hg-pile {
+  transition: cx 1s linear, cy 1s linear, rx 1s linear, opacity 0.6s ease;
+}
+
+/* When paused, freeze instantly */
+.hg-paused .hg-sand-top,
+.hg-paused .hg-sand-bot {
+  transition: transform 0.05s linear;
+}
+
+.hg-paused .hg-sand-surface-top,
+.hg-paused .hg-sand-surface-bot,
+.hg-paused .hg-funnel,
+.hg-paused .hg-pile {
+  transition: all 0.05s linear;
+}
+
+/* ── Falling stream animations ── */
+.hg-stream-group {
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.hg-stream-line {
+  animation: hgStreamPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes hgStreamPulse {
+  0% { opacity: 0.6; stroke-width: 1.5; }
+  100% { opacity: 1; stroke-width: 2.5; }
+}
+
+/* Particle falling cascade */
+.hg-particle {
+  will-change: transform, opacity;
+}
+
+.hg-p1 {
+  animation: hgFall1 0.7s linear infinite;
+}
+.hg-p2 {
+  animation: hgFall2 0.7s 0.15s linear infinite;
+}
+.hg-p3 {
+  animation: hgFall3 0.7s 0.3s linear infinite;
+}
+.hg-p4 {
+  animation: hgFall4 0.7s 0.45s linear infinite;
+}
+
+@keyframes hgFall1 {
+  0%   { transform: translateY(0);   opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
+}
+@keyframes hgFall2 {
+  0%   { transform: translate(-0.5px, 0);   opacity: 0.9; }
+  100% { transform: translate(0.5px, 10px);  opacity: 0; }
+}
+@keyframes hgFall3 {
+  0%   { transform: translate(0.5px, 0);   opacity: 0.85; }
+  100% { transform: translate(-0.5px, 8px); opacity: 0; }
+}
+@keyframes hgFall4 {
+  0%   { transform: translateY(0);   opacity: 0.8; }
+  100% { transform: translateY(6px);  opacity: 0; }
+}
+
+/* Splash particles at bottom */
+.hg-splash1 {
+  animation: hgSplashL 0.6s ease-out infinite;
+}
+.hg-splash2 {
+  animation: hgSplashR 0.6s 0.1s ease-out infinite;
+}
+
+@keyframes hgSplashL {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  50%  { transform: translate(-3px, -2px) scale(0.8); opacity: 0.4; }
+  100% { transform: translate(-5px, 1px) scale(0.3); opacity: 0; }
+}
+@keyframes hgSplashR {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  50%  { transform: translate(3px, -2px) scale(0.8); opacity: 0.4; }
+  100% { transform: translate(5px, 1px) scale(0.3); opacity: 0; }
+}
+
+/* Pause freezes stream too */
+.hg-paused .hg-stream-group {
+  opacity: 0.4;
+}
+.hg-paused .hg-particle,
+.hg-paused .hg-stream-line,
+.hg-paused .hg-splash1,
+.hg-paused .hg-splash2 {
+  animation-play-state: paused;
+}
+
+/* ── Frame subtle ambient glow ── */
+.hg-frame rect {
+  transition: opacity 0.4s ease;
+}
+
+.hg-running .hg-frame rect {
+  opacity: 0.6;
+}
+
+/* Countdown display */
+.st-countdown {
+  font-size: 2.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+  margin: 16px 0 12px;
+  transition: color 0.3s ease;
+}
+
+.st-countdown-active {
+  color: var(--accent);
+}
+
+/* Progress bar */
+.st-progress-bar {
+  width: 100%;
+  max-width: 240px;
+  height: 4px;
+  background: var(--border-color);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.st-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 1s linear;
+}
+
+.st-progress-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.st-complete-msg {
+  margin-top: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--success);
+  animation: fadeInBounce 0.5s ease;
+}
+
+@keyframes fadeInBounce {
+  0% { opacity: 0; transform: scale(0.8); }
+  60% { transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* --- Control section (inputs + buttons) --- */
+.st-control-section {
+  flex: 1;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Time input */
+.st-time-input {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.st-input-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.st-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.st-input-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.st-input-group input {
+  width: 100%;
+  padding: 10px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+  transition: var(--transition);
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.st-input-group input::-webkit-outer-spin-button,
+.st-input-group input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.st-input-group input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(123, 160, 204, 0.15);
+}
+
+.st-input-group input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.st-time-sep {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-bottom: 8px;
+}
+
+.st-total-preview {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.st-total-preview strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Presets */
+.st-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.st-preset-chip {
+  padding: 6px 16px;
+  border-radius: 50px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.st-preset-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.st-preset-chip.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.st-preset-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Timer controls */
+.st-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.st-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.st-ctrl-start {
+  background: var(--accent);
+  color: #fff;
+}
+
+.st-ctrl-start:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(123,160,204,0.3);
+}
+
+.st-ctrl-pause {
+  background: var(--warning);
+  color: #fff;
+}
+
+.st-ctrl-pause:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.st-ctrl-reset {
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.st-ctrl-reset:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.st-ctrl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Sand Timer Responsive */
+@media (max-width: 768px) {
+  .st-layout {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .st-control-section {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .st-hourglass-wrapper {
+    width: 200px;
+    height: 280px;
+  }
+
+  .st-countdown {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .st-hourglass-wrapper {
+    width: 170px;
+    height: 240px;
+  }
+
+  .st-input-group input {
+    font-size: 1.1rem;
+    padding: 8px 4px;
+  }
+
+  .st-time-sep {
+    font-size: 1.2rem;
+  }
+
+  .st-ctrl-btn {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+  }
+}
+
 /* ========== Scrollbar ========== */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-primary); }

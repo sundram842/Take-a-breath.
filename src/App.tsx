@@ -11,6 +11,7 @@ import Safety from './pages/Safety';
 import Settings from './pages/Settings';
 import './index.css';
 import FormPage from './pages/form';
+import SandTimerPage from './sand-timer/SandTimerPage';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="/safety" element={<Safety />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/form" element={<FormPage />} />
+              <Route path="/sand-timer" element={<SandTimerPage />} />
             </Routes>
           </main>
         </div>
